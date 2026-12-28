@@ -147,7 +147,7 @@ GSettings keys are retained for migration; subsequent edits use version 5.
 
 ## Development and architecture
 
-Requirements: Node.js 24.22 or newer in the 24.x series, npm, Python 3.12+, GJS, GNOME's
+Requirements: Node.js 24.22 or newer in the 24.x series, npm, Python 3.12+, `unzip`, GJS, GNOME's
 `gnome-extensions` CLI, `glib-compile-schemas`, and GNU gettext tools. Native UI checks also use
 English, Russian and Latvian UTF-8 locales, Xvfb, D-Bus and ImageMagick's `import` command. TypeScript 6.0.3 is pinned for
 compilation and typed linting. `.nvmrc` pins the tested Node 24.22.0 patch so CI
@@ -358,7 +358,7 @@ release workflow publishes that same artifact. Reports are retained in the
 
 The coverage tool's `test-exclude@8.0.0` still requires vulnerable major versions
 of `glob` and `minimatch`. Scoped npm overrides pin its dependencies to `glob`
-14.0.6 and `minimatch` 11.0.9; the full coverage gate and negative controls verify
+14.0.6 and `minimatch` 11.0.10; the full coverage gate and negative controls verify
 this combination. Remove the overrides when an upstream update supports fixed
 versions directly.
 
@@ -385,8 +385,11 @@ updates npm, Actions and Python scanner dependencies weekly; security checks als
 Compatible npm updates and Actions updates are grouped to limit PR noise. Major
 Node typings and TypeScript upgrades require a coordinated runtime/linter change:
 Node typings follow Node 24, and the pinned typescript-eslint supports TypeScript
-below 6.1. Hosted quality checks upload/download the release assets and verify
-their hashes before publication.
+below 6.1. Hosted quality checks and the publish job download the release assets
+by the ID returned by the upload step. Both allow up to four download attempts
+for temporary HTTP failures (404, 502, 503 or 504). The first SHA256 mismatch
+stops the job. The archive is checked against the upload digest before extraction,
+and the extracted files are checked against `SHA256SUMS`.
 Actions are pinned to full commits, and only the release job has publication
 permissions. The backup development branch remains local.
 

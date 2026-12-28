@@ -131,6 +131,12 @@ relative to the reviewed CI tooling update. All dependency records, integrity
 values and license fields were compared as parsed JSON and remain identical.
 The metadata approvals are rebound to this release lockfile's exact SHA256.
 
+A later CI repair updates `cross-spawn` to 7.1.2, `minimatch` to 11.0.10 and
+`semver` to 7.8.6. Comparing the parsed npm lockfiles showed that only these
+three entries' versions, download URLs and integrity values changed. Their
+license fields and the dependency graph are identical. The metadata approvals
+bind the exact updated lockfile SHA256.
+
 All npm dependencies are development/build tools and are excluded from the
 extension ZIP. The release CycloneDX SBOM retains each dependency's declared
 license and marks its build/development purpose. ScanCode scans both the tracked
