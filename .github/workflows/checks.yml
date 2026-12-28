@@ -4,6 +4,8 @@ on:
     outputs:
       release-artifact-id:
         value: ${{ jobs.quality.outputs.release-artifact-id }}
+      release-artifact-sha256:
+        value: ${{ jobs.quality.outputs.release-artifact-sha256 }}
 permissions:
   contents: read
 jobs:
@@ -11,8 +13,12 @@ jobs:
     name: Quality and package
     runs-on: ubuntu-26.04
     timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
     outputs:
       release-artifact-id: ${{ steps.release-assets.outputs.artifact-id }}
+      release-artifact-sha256: ${{ steps.release-assets.outputs.artifact-digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,20 +45,12 @@ jobs:
             artifacts/k-switch-*.cdx.json
             artifacts/SHA256SUMS
           if-no-files-found: error
-      - name: Require uploaded release artifact ID
+      - name: Download and verify release assets
         env:
           ARTIFACT_ID: ${{ steps.release-assets.outputs.artifact-id }}
-        run: |
-          if [[ ! "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]; then
-            echo '::error::Upload completed without a valid release-assets artifact ID.'
-            exit 1
-          fi
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          artifact-ids: ${{ steps.release-assets.outputs.artifact-id }}
-          merge-multiple: true
-          path: artifacts/roundtrip
-      - run: cd artifacts/roundtrip && sha256sum --check SHA256SUMS
+          ARTIFACT_SHA256: ${{ steps.release-assets.outputs.artifact-digest }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/download-release-artifact.sh artifacts/roundtrip
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
