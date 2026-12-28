@@ -358,7 +358,7 @@ release workflow publishes that same artifact. Reports are retained in the
 
 The coverage tool's `test-exclude@8.0.0` still requires vulnerable major versions
 of `glob` and `minimatch`. Scoped npm overrides pin its dependencies to `glob`
-14.0.6 and `minimatch` 11.0.9; the full coverage gate and negative controls verify
+14.0.6 and `minimatch` 11.0.10; the full coverage gate and negative controls verify
 this combination. Remove the overrides when an upstream update supports fixed
 versions directly.
 
@@ -385,8 +385,8 @@ updates npm, Actions and Python scanner dependencies weekly; security checks als
 Compatible npm updates and Actions updates are grouped to limit PR noise. Major
 Node typings and TypeScript upgrades require a coordinated runtime/linter change:
 Node typings follow Node 24, and the pinned typescript-eslint supports TypeScript
-below 6.1. Hosted quality checks upload/download the release assets and verify
-their hashes before publication.
+below 6.1. Hosted quality checks and the publish job download the release assets
+by the ID returned by the upload step and verify their hashes.
 Actions are pinned to full commits, and only the release job has publication
 permissions. The backup development branch remains local.
 
